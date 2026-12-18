@@ -96,3 +96,6 @@ dialog{border-radius:14px}dialog .cu{padding:18px}dialog header h2{font-size:18p
 .entrar form{gap:12px}.entrar img{width:190px}
 @media(max-width:1040px){.vender{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.logo{width:44px}main{padding-top:14px}.prods{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+
+/* Ventas: detalle de artículos y ganancia */
+.art{display:block;max-width:30ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
