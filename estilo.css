@@ -55,3 +55,44 @@ main .tabs button{white-space:nowrap}@media(max-width:480px){main .tabs button{w
 .pers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.pers button{min-height:40px;padding:6px 14px}.pers button.on{background:var(--osc);color:#fff;border-color:var(--osc)}.cifras span span{font-weight:700}.cifras span .malo{color:var(--mal)}.cifras span .bien{color:var(--bien)}nav button{min-height:40px;padding-block:8px}
 .barra-caja{margin-bottom:18px}.barra-caja small{display:block;font-weight:400;margin-top:2px}
 .dif{min-height:1.4em;margin:-4px 0 10px;font-weight:700}.movs{margin-top:28px}.movs summary{cursor:pointer;font-weight:800;font-size:18px;padding:8px 0}
+
+/* ===== Refinamiento visual: más compacto y elegante (v2) ===== */
+body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1{font-size:22px;letter-spacing:-.01em;font-weight:800}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}p{margin:0 0 8px}
+button{min-height:36px;padding:6px 14px;font-size:13.5px;border-radius:8px;font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover{box-shadow:0 1px 4px #1b2a4414}button.p:hover{box-shadow:0 2px 8px #c4121a40}
+input,select,textarea{min-height:36px;padding:6px 10px;font-size:14px;border-radius:8px;border-color:var(--lin)}
+input:focus,select:focus,textarea:focus{border-color:var(--azul);outline:0;box-shadow:0 0 0 3px #00aeef26}
+label{font-size:12.5px;color:var(--sua);font-weight:600}label>input,label>select,label>textarea{font-size:14px;color:var(--ink);margin-top:3px}label.chk{min-height:36px;color:var(--ink)}
+.marco{grid-template-columns:184px minmax(0,1fr)}
+nav{padding:16px 10px;gap:1px}.logo{width:104px;margin:0 auto 14px}
+nav button{font-size:13.5px;padding:7px 10px;min-height:34px;border-radius:7px;box-shadow:none}nav button:hover{box-shadow:none}nav button.on{box-shadow:0 1px 3px #0003}
+nav .yo{font-size:12.5px;padding:10px 10px 0;opacity:.9}nav .yo button{min-height:28px;font-size:12.5px;padding:3px 0}
+main{padding:20px clamp(16px,2.6vw,32px) 48px;background:#fafbfd}
+main>header{margin-bottom:14px}
+.fila{gap:8px;margin-bottom:10px}
+.tabs{border-radius:8px;margin-bottom:10px;background:var(--bg)}.tabs button{padding:6px 12px;min-height:34px;box-shadow:none}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:7px 8px}td{padding:8px;font-size:13.5px}
+.et{font-size:11.5px;padding:2px 7px;border-radius:5px}td button{min-height:30px;padding:3px 10px;font-size:12.5px}
+.sua{font-size:12.5px}
+.vender{grid-template-columns:minmax(0,1fr) 330px;gap:20px}
+.buscar{margin-bottom:12px}.buscar input{font-size:15px;min-height:42px;border-width:1.5px;border-color:var(--lin);background:var(--bg)}.buscar input:focus{border-color:var(--marca);box-shadow:0 0 0 3px #d3141c1f}.buscar button{min-height:42px}
+.prods{grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:8px}
+.prod{padding:10px 11px;min-height:84px;border-radius:9px;background:var(--bg);box-shadow:0 0 0 1px var(--lin);font-size:12.5px;font-weight:600;line-height:1.25;text-transform:capitalize}
+.prod:hover{box-shadow:0 0 0 1.5px var(--azul),0 3px 10px #1b2a441a}
+.prod .pr{font-size:15px;padding-top:6px;color:var(--osc)}.prod small{font-size:11.5px}
+.carro{background:var(--bg);box-shadow:0 0 0 1px var(--lin),0 4px 16px #1b2a440d;border-radius:12px;padding:16px}
+.carro li span{font-size:13px}.carro li input{width:58px}
+.total{font-size:22px;margin:8px 0}.carro .p{min-height:44px;font-size:15px}.carro label{margin-bottom:8px}.carro h2{font-size:15px}
+.cifras{margin-bottom:16px;border-block-color:var(--lin)}.cifras div{padding:10px 10px 10px 0}.cifras b{font-size:clamp(17px,4.6vw,20px);font-weight:800}.cifras span{font-size:12px}
+.gan{padding:18px;border-radius:12px;margin-bottom:14px}.gan b{font-size:clamp(26px,4vw,36px)}
+.dias{height:120px}
+.col2{gap:22px}
+dialog{border-radius:14px}dialog .cu{padding:18px}dialog header h2{font-size:18px;margin-top:4px}dialog form{gap:10px}
+.pie{margin-top:10px;gap:8px}
+.movs{margin-top:20px}.movs summary{font-size:15px;padding:6px 0}.barra-caja{margin-bottom:12px}.dif{font-size:13.5px}
+.gi label{font-size:15px}
+.pers button{min-height:34px;padding:4px 12px}
+.entrar form{gap:12px}.entrar img{width:190px}
+@media(max-width:1040px){.vender{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.logo{width:44px}main{padding-top:14px}.prods{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
