@@ -53,3 +53,5 @@ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 nav button{line-height:1.2}.doc h3{margin-top:0}.doc table+h3{margin-top:6mm;font-size:16px}.doc table{margin-bottom:3mm}
 main .tabs button{white-space:nowrap}@media(max-width:480px){main .tabs button{white-space:normal}}
 .pers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.pers button{min-height:40px;padding:6px 14px}.pers button.on{background:var(--osc);color:#fff;border-color:var(--osc)}.cifras span span{font-weight:700}.cifras span .malo{color:var(--mal)}.cifras span .bien{color:var(--bien)}nav button{min-height:40px;padding-block:8px}
+.barra-caja{margin-bottom:18px}.barra-caja small{display:block;font-weight:400;margin-top:2px}
+.dif{min-height:1.4em;margin:-4px 0 10px;font-weight:700}.movs{margin-top:28px}.movs summary{cursor:pointer;font-weight:800;font-size:18px;padding:8px 0}
