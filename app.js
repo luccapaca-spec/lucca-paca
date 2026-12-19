@@ -17,7 +17,7 @@ const GASTOS = ['Alquiler', 'Nómina', 'Electricidad', 'Transporte', 'Publicidad
 function error(x) { const m = x?.message || String(x); if (/Invalid login/i.test(m)) return 'Usuario o clave incorrectos.'; if (/not confirmed/i.test(m)) return 'Confirma tu correo primero con el enlace que te llegó.';
   if (x?.code === '23505') return 'Ya existe uno con ese nombre.'; if (['23514', '23502', '22P02', '22003'].includes(x?.code)) return 'Revisa los datos: hay un valor vacío o no permitido.'; if (x?.code === '42501') return 'No tienes permiso para hacer esto.';
   if (/fetch/i.test(m)) return 'Sin conexión a internet. Revisa antes de repetir la operación.'; return m; }
-function aviso(t) { $('.aviso')?.remove(); const d = document.createElement('div'); d.className = 'aviso'; d.setAttribute('role', 'status'); d.textContent = t; ($$('dialog[open]').at(-1) || document.body).append(d); setTimeout(() => d.remove(), 3500); }
+function aviso(t, ms = 3500) { $('.aviso')?.remove(); const d = document.createElement('div'); d.className = 'aviso'; d.setAttribute('role', 'status'); d.textContent = t; ($$('dialog[open]').at(-1) || document.body).append(d); setTimeout(() => d.remove(), ms); }
 async function hacer(b, f) { if (b?.disabled) return; if (b) b.disabled = true; try { return await f(); } catch (x) { console.error(x); aviso(error(x)); } finally { if (b) b.disabled = false; } }
 function ventana(titulo, html, ancho) { const d = document.createElement('dialog'); if (ancho) d.className = 'ancho'; d.innerHTML = `<div class="cu"><header><h2>${e(titulo)}</h2><button type="button" class="cerrar" aria-label="Cerrar">✕</button></header>${html}</div>`;
   document.body.append(d); $('.cerrar', d).onclick = () => d.close(); d.onclose = () => { const a = $('.aviso', d); if (a) ($$('dialog[open]').at(-1) || document.body).append(a); d.remove(); }; d.showModal(); etiquetar(d); return d; }
@@ -37,7 +37,7 @@ const pz = n => n + (n === 1 ? ' pieza' : ' piezas');
 const et = (t, c = '') => `<span class="et ${c}">${e(t)}</span>`;
 const ESTP = { apartada: ['Apartada', 'al'], vendida: ['Vendida', ''], baja: ['De baja', 'no'], disponible: ['Disponible', 'ok'] }, est = s => et(...ESTP[s]), norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const buscar = (l, t) => { const w = norm(t).split(/\s+/).filter(Boolean); return w.length ? l.filter(p => { const n = norm(`${p.nombre} ${p.codigo} ${marca(p.marca_id)}`); return w.every(x => n.includes(x)); }) : l; };
-const verProds = async () => prods = await todo('productos', { orden: 'nombre' });
+const verProds = async () => prods = await todo('productos', { orden: 'nombre' }), verProdsFrescos = () => todo('productos', { orden: 'nombre' });
 const opc = (o, v) => o.map(([k, t]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${e(t)}</option>`).join('');
 const estV = v => v.estado === 'anulada' ? et('Anulada', 'no') : v.saldo > 0 ? et(v.vence < dia() ? 'Vencida' : v.tipo === 'credito' ? 'A crédito' : 'Apartado', v.vence < dia() ? 'no' : 'al') : et('Pagada', 'ok');
 function pintar(titulo, acciones, html) { const m = $('main'); m.innerHTML = `<header><h1>${titulo}</h1>${acciones}</header>${html}`; etiquetar(m); return m; }
@@ -52,7 +52,7 @@ const rangoHtml = () => `<div class="fila"><label>Desde<input type="date" id="de
 const ponerRango = f => ['desde', 'hasta'].forEach((k, i) => $('#' + k).onchange = ev => { if (ev.target.value) { rango[i] = ev.target.value; if (rango[0] > rango[1]) rango[1 - i] = rango[i]; f(); } });
 
 // ---------- Vender ----------
-let venta;
+let venta, escucha = null;
 const nuevaVenta = () => { carro = []; venta = { tipo: 'contado', cliente: '', desc: 0, metodo: 'efectivo', pago: '', metodo2: '', pago2: '' }; };
 PANT.vender = async () => {
   await verTurno();
@@ -90,10 +90,25 @@ PANT.vender = async () => {
     clic('[data-m]', b => { const m = b.dataset.m; venta.metodo = m === 'mixto' ? 'efectivo' : m; venta.metodo2 = m === 'mixto' ? 'transferencia' : ''; venta.pago = venta.pago2 = ''; verCarro(); }, $('#carro'));
     $('#v-nueva').onclick = () => editarCliente(null, async n => { clientes = await todo('clientes', { eq: { activo: true }, orden: 'nombre' }); venta.cliente = Math.max(...clientes.filter(c => c.nombre === n).map(c => c.id)); verCarro(); });
     $('#cobrar').onclick = ev => hacer(ev.target, async () => {
+      const ids = [...new Set(carro.filter(x => x.p).map(x => x.producto_id))], zs = carro.filter(x => x.pieza_id).map(x => x.pieza_id), m = [];
+      if (ids.length) m.push(...sinc(await db.ver('productos', { en: { id: ids } })));
+      if (zs.length) for (const z of await db.ver('piezas', { en: { id: zs } })) { const i = carro.findIndex(c => c.pieza_id === z.id); if (i < 0) continue; if (z.estado !== 'disponible') { m.push(`La pieza ${z.codigo} ya no está disponible y se quitó de la venta.`); carro.splice(i, 1); } else if (z.precio !== carro[i].precio) { m.push(`La pieza ${z.codigo}: el precio cambió de ${rd(carro[i].precio)} a ${rd(z.precio)}.`); carro[i].precio = z.precio; } }
+      if (m.length) { verLista(); verCarro(); return aviso(m.join(' ') + ' Revisa el total y vuelve a cobrar.', 9000); }
       if (!cont && !venta.cliente) return aviso('Elige el cliente.'); if (cont && p1 + p2 < tot) return aviso('Falta dinero para completar el pago.'); if (cam < 0 || (cont && venta.metodo !== 'efectivo' && p1 + p2 > tot)) return aviso('El pago es mayor que el total.');
       const a = cont ? red(Math.max(0, p1 - cam)) : p1; if (cont && red(a + p2) !== tot) return aviso('Revisa los montos del pago.');
       const id = await db.rpc('crear_venta', { p_tipo: venta.tipo, p_cliente: venta.cliente ? +venta.cliente : null, p_items: carro.map(x => x.pieza_id ? { pieza_id: x.pieza_id } : { producto_id: x.producto_id, cantidad: x.cant, nivel: x.nivel }), p_descuento: venta.desc, p_pagos: [[venta.metodo, a], [venta.metodo2, p2]].filter(x => x[0] && x[1] > 0).map(([metodo, monto]) => ({ metodo, monto })) });
       nuevaVenta(); await ir('vender'); await verVenta(id); }); };
+  const sinc = ps => { const m = []; for (const p of ps) { const v = prods.find(q => q.id === p.id); if (v) Object.assign(v, p); else prods.push(p); }
+    for (let i = carro.length - 1; i >= 0; i--) { const x = carro[i]; if (!x.p) continue; const p = prods.find(q => q.id === x.producto_id); if (!p) continue; x.p = p; x.d = p.nombre;
+      if (!p.activo || p.existencia < 1) { carro.splice(i, 1); m.push(`${p.nombre} ya no está disponible y se quitó de la venta.`); continue; }
+      if (x.cant > p.existencia) { x.cant = p.existencia; m.push(`De ${p.nombre} solo quedan ${num(p.existencia)}.`); }
+      if (x.nivel === 2 && !p.precio2) x.nivel = 1; const n = x.nivel === 2 ? p.precio2 : p.precio; if (n !== x.precio) { m.push(`${p.nombre}: el precio cambió de ${rd(x.precio)} a ${rd(n)}.`); x.precio = n; } }
+    return m; };
+  const ponerAlDia = m => { verLista(); if (m.length) { verCarro(); aviso(m.join(' '), 9000); } };
+  escucha?.(); escucha = db.escuchar('productos', ev => { if (!$('#prods')?.isConnected) { escucha?.(); escucha = null; return; } if (ev.new?.id) ponerAlDia(sinc([ev.new])); },
+    async () => { if ($('#prods')?.isConnected) ponerAlDia(sinc(await verProdsFrescos())); });
+  document.onvisibilitychange = async () => { if (!document.hidden && $('#prods')?.isConnected) try { ponerAlDia(sinc(await verProdsFrescos())); } catch {} };
+  const m0 = sinc([]); if (m0.length) aviso(m0.join(' '), 9000);
   verLista(); verCarro(); if (matchMedia('(min-width:1041px)').matches) $('#codigo').focus();
 };
 const tel = t => { t = (t || '').replace(/\D/g, ''); return t.length === 10 ? '1' + t : t; };
