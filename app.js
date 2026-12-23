@@ -262,7 +262,7 @@ PANT.cuentas = async () => {
 };
 
 // ---------- Inventario ----------
-const INV = () => ({ t: 'productos', b: '', f: 'hay', k: '', marca: '', pz: 'disponible', pag: 0, sel: new Set }); let inv = INV();
+const INV = () => ({ t: 'productos', b: '', f: '', k: '', marca: '', pz: 'disponible', pag: 0, sel: new Set }); let inv = INV();
 const revisar = (p, c) => p.existencia > 0 && (c === 0 || p.precio < c * 1.05);
 function listaPrecios() {
   const d = ventana('Lista de precios', `<p class="sua">Elige la marca. La lista lleva código, producto y precio de venta (sin costos).</p><div class="fila"><label>Marca<select id="lp-m">${opc([['', 'Todas las marcas'], ...marcas.filter(m => prods.some(p => p.marca_id === m.id)).map(m => [m.id, m.nombre])], '')}</select></label><label>Incluir<select id="lp-f">${opc([['hay', 'Solo con existencia'], ['', 'También agotados']], 'hay')}</select></label></div><div class="pie"><button type="button" id="lp-x">Descargar para Excel</button><button type="button" class="p" id="lp-i">Imprimir lista</button></div>`);
